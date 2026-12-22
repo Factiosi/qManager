@@ -296,7 +296,6 @@ class MainWindow(QMainWindow):
         last_tab = self.settings.get('last_tab', 0)
         if 0 <= last_tab < self.tabs.count():
             self.tabs.setCurrentIndex(last_tab)
-        # Инспектор UI удалён
     
     def setup_control_panel(self):
         """Настройка панели управления"""
@@ -318,8 +317,6 @@ class MainWindow(QMainWindow):
         self.action_btn.setFixedWidth(180)
         control_layout.addWidget(self.action_btn, stretch=0)
 
-        # Убрали статус-лейбл слева от прогресс-бара
-
         # Прогресс бар
         self.progress_bar = QProgressBar()
         self.progress_bar.setTextVisible(False)
@@ -333,8 +330,6 @@ class MainWindow(QMainWindow):
 
         # Первичная подпись кнопки по активной вкладке
         self.update_action_button()
-
-        # Кнопка очистки перенесена в заголовок консоли (см. LogConsole)
 
         # Буферы логов по вкладкам
         self.log_buffers = {
@@ -444,7 +439,6 @@ class MainWindow(QMainWindow):
             from PySide6.QtCore import QTimer
             QTimer.singleShot(50, self.update_action_button)
 
-    # Инспектор UI полностью удалён
     def _current_log_key(self) -> str:
         w = self.tabs.currentWidget()
         if w == self.splitter_area:
@@ -609,16 +603,9 @@ class MainWindow(QMainWindow):
         
         key = self._current_log_key()
         
-        # Настройка логирования для режима отладки - ТОЛЬКО ФИЛЬТРАЦИЯ
-        if self.settings.get('debug_mode', False):
-            # В режиме отладки НЕ ТРОГАЕМ ЛОГГЕРЫ ВООБЩЕ
-            # Просто логируем все сообщения как есть
-            pass
-        
         # Добавляем перенос строки перед новыми операциями
         if message.startswith("Начата операция"):
-            # ВСЕГДА добавляем \n перед операцией, кроме самой первой в приложении
-            # Проверяем, есть ли сообщения в ЛЮБОМ из буферов
+            # Перед самой первой операцией перенос не нужен
             any_messages = any(bool(buf) for buf in self.log_buffers.values())
             if any_messages:
                 message = f"\n[{datetime.now().strftime('%d.%m.%Y %H:%M:%S')}] {message}"
